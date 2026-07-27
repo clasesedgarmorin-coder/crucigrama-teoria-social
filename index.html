@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Crucigrama · Teoría social · FES Acatlán</title>
+<style>
+:root{--bg:#f7f5f4;--card:#fff;--ink:#2a2320;--mut:#726a66;--line:#dcccc9;--acc:#B03A2E;--accbg:#f6e6e3;--okbg:#e1f3ea;--okink:#0f6e56;--badbg:#fbe5e5;--badink:#a32d2d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:14px;max-width:720px;margin:0 auto}
+h1{font-size:19px;font-weight:600;margin:0 0 2px}
+.sub{font-size:13px;color:var(--mut);margin:0 0 12px}
+.name{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.name label{font-size:13px;color:var(--mut);white-space:nowrap}
+.name input{flex:1;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.status{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px}
+.status b{color:var(--acc);font-weight:600}
+.gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.grid{display:grid;gap:1px;background:var(--line);width:max-content;margin:0 auto 12px;border:1px solid var(--line)}
+.sp{width:28px;height:28px;background:var(--bg)}
+.cell{width:28px;height:28px;position:relative;background:var(--card)}
+.cell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-size:15px;font-weight:600;color:var(--ink);text-transform:uppercase;padding:0;outline:none;border-radius:0}
+.cell .n{position:absolute;top:0;left:2px;font-size:8px;line-height:1;color:var(--mut);pointer-events:none}
+.cell.wsel{background:var(--accbg)}
+.cell.csel{background:var(--acc)}
+.cell.csel input{color:#fff}
+.cell.ok{background:var(--okbg)} .cell.ok input{color:var(--okink)}
+.cell.bad{background:var(--badbg)} .cell.bad input{color:var(--badink)}
+.clue{min-height:42px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;margin-bottom:10px}
+.clue b{color:var(--acc)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.btns button{flex:1;min-width:110px;font-size:14px;padding:9px 6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.btns button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btns button:active{transform:scale(.98)}
+.result{display:none;background:var(--okbg);border:1px solid var(--okink);border-radius:8px;padding:11px 13px;margin-bottom:12px;font-size:14px;color:var(--okink)}
+.cols{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:560px){.cols{grid-template-columns:1fr 1fr}}
+.h{font-size:13px;font-weight:600;color:var(--acc);margin:10px 0 3px}
+.li{font-size:13px;color:var(--ink);padding:5px 7px;border-radius:6px;cursor:pointer;line-height:1.35}
+.li:hover{background:var(--accbg)}
+.li.done{color:var(--mut);text-decoration:line-through}
+.profe{margin-top:16px;text-align:center}
+.profe a{font-size:12px;color:var(--mut);text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Crucigrama final · Teoría social de la comunicación</h1>
+<p class="sub">Repaso de todo el curso · 18 conceptos. Toca una casilla o una pista y escribe. «Revisar» marca aciertos (verde) y errores (rojo). Se resuelve en pareja. Dr. Edgar Morín · FES Acatlán, UNAM.</p>
+<div class="name"><label for="nombre">Nombre y grupo:</label><input id="nombre" placeholder="Ej. Ana Ruiz · grupo 1301" autocomplete="off"></div>
+<div class="status"><span id="prog">0/18 palabras</span><span id="time">00:00</span></div>
+<div class="gridwrap"><div id="grid" class="grid"></div></div>
+<div id="clue" class="clue">Toca una casilla o una pista para empezar.</div>
+<div id="result" class="result"></div>
+<div class="btns">
+<button id="check">Revisar</button>
+<button id="hint">Pista (una letra)</button>
+<button id="finish" class="pri">Terminar y registrar</button>
+</div>
+<div class="cols">
+<div><div class="h">Horizontales</div><div id="acr"></div></div>
+<div><div class="h">Verticales</div><div id="dwn"></div></div>
+</div>
+<div class="profe"><a id="solLink">Solución (profesor)</a></div>
+<script>
+var CLAVE="acatlan";
+var DATA={"R": 20, "C": 21, "cells": [[0, 12, "H", "1"], [0, 13, "A", 0], [0, 14, "B", "2"], [0, 15, "I", 0], [0, 16, "T", 0], [0, 17, "U", 0], [0, 18, "S", 0], [1, 14, "U", 0], [2, 7, "F", "3"], [2, 10, "E", "4"], [2, 11, "S", 0], [2, 12, "F", 0], [2, 13, "E", 0], [2, 14, "R", 0], [2, 15, "A", 0], [3, 3, "S", "5"], [3, 4, "I", 0], [3, 5, "S", 0], [3, 6, "T", 0], [3, 7, "E", 0], [3, 8, "M", 0], [3, 9, "A", 0], [3, 14, "O", 0], [4, 2, "H", "6"], [4, 7, "M", 0], [4, 14, "C", "7"], [4, 15, "A", 0], [4, 16, "P", "8"], [4, 17, "I", 0], [4, 18, "T", 0], [4, 19, "A", 0], [4, 20, "L", 0], [5, 0, "I", "9"], [5, 1, "D", 0], [5, 2, "E", 0], [5, 3, "O", 0], [5, 4, "L", 0], [5, 5, "O", 0], [5, 6, "G", 0], [5, 7, "I", 0], [5, 8, "A", 0], [5, 14, "R", 0], [5, 16, "R", 0], [6, 2, "C", 0], [6, 7, "N", 0], [6, 9, "D", "10"], [6, 14, "A", "11"], [6, 15, "N", 0], [6, 16, "O", 0], [6, 17, "M", 0], [6, 18, "I", 0], [6, 19, "A", 0], [7, 2, "H", 0], [7, 7, "I", 0], [7, 9, "O", 0], [7, 11, "A", "12"], [7, 14, "C", 0], [7, 16, "P", 0], [8, 2, "O", 0], [8, 7, "C", "13"], [8, 8, "O", 0], [8, 9, "M", 0], [8, 10, "P", 0], [8, 11, "L", 0], [8, 12, "E", 0], [8, 13, "J", 0], [8, 14, "I", 0], [8, 15, "D", 0], [8, 16, "A", 0], [8, 17, "D", 0], [9, 7, "I", 0], [9, 9, "I", 0], [9, 11, "I", 0], [9, 14, "A", 0], [9, 16, "G", 0], [10, 7, "D", 0], [10, 9, "N", 0], [10, 11, "E", 0], [10, 15, "C", "14"], [10, 16, "A", 0], [10, 17, "M", 0], [10, 18, "P", 0], [10, 19, "O", 0], [11, 7, "I", 0], [11, 9, "A", 0], [11, 11, "N", 0], [11, 16, "N", 0], [12, 2, "C", "15"], [12, 3, "O", 0], [12, 4, "D", 0], [12, 5, "I", 0], [12, 6, "G", 0], [12, 7, "O", 0], [12, 9, "C", "16"], [12, 10, "L", 0], [12, 11, "A", 0], [12, 12, "S", 0], [12, 13, "E", 0], [12, 16, "D", 0], [13, 9, "I", 0], [13, 11, "C", 0], [13, 16, "A", 0], [14, 2, "G", "17"], [14, 9, "O", 0], [14, 11, "I", 0], [15, 1, "M", "18"], [15, 2, "E", 0], [15, 3, "D", 0], [15, 4, "I", 0], [15, 5, "A", 0], [15, 6, "C", 0], [15, 7, "I", 0], [15, 8, "O", 0], [15, 9, "N", 0], [15, 11, "O", 0], [16, 2, "N", 0], [16, 11, "N", 0], [17, 2, "E", 0], [18, 2, "R", 0], [19, 2, "O", 0]], "across": [[1, "Disposiciones grabadas por el origen social (Bourdieu)."], [4, "___ pública: donde se forma la opinión (Habermas)."], [5, "Para Luhmann, red de comunicaciones que se reproduce sola."], [7, "Económico, cultural, social o simbólico (Bourdieu)."], [9, "Ideas que sostienen y justifican el orden; el «velo» (Marx)."], [11, "Falta de normas que favorece cierto suicidio (Durkheim)."], [13, "La mirada de Morín: religar en vez de separar."], [14, "Terreno de lucha con reglas propias (Bourdieu)."], [15, "El sí/no con que un sistema filtra todo (Luhmann)."], [16, "Grupo definido por su lugar en la producción (Marx)."], [18, "Trabajo de los medios entre lo que pasa y lo que creemos (Martín Serrano)."]], "down": [[2, "Organización racional-legal; la «jaula de hierro» (Weber)."], [3, "Asesinato de mujeres por razones de género, con omisión del Estado (Segato/Lagarde)."], [6, "Para Durkheim, lo social es un ___ (exterior, coercitivo, colectivo)."], [8, "Técnicas para fabricar consenso y desprestigiar (Prensa inmunda)."], [10, "Weber distingue sus tipos: tradicional, carismática y legal."], [12, "Sentirse ajeno a lo que uno mismo produce (Marx)."], [17, "Construcción social de lo femenino y lo masculino."]]};
+var R=DATA.R,C=DATA.C,M={},inp={};
+DATA.cells.forEach(function(a){M[a[0]+','+a[1]]={r:a[0],c:a[1],ch:a[2],num:a[3]};});
+function has(r,c){return M[r+','+c]!==undefined;}
+function nrm(s){return (s||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/Ñ/g,'N');}
+var acl={},dcl={};DATA.across.forEach(function(a){acl[a[0]]=a[1];});DATA.down.forEach(function(a){dcl[a[0]]=a[1];});
+var words=[];
+DATA.cells.forEach(function(a){var r=a[0],c=a[1],num=a[3];
+ if(!has(r,c-1)&&has(r,c+1)){var cc=[],x=c;while(has(r,x)){cc.push([r,x]);x++;}words.push({dir:'across',num:num,cells:cc,clue:acl[num]||''});}
+ if(!has(r-1,c)&&has(r+1,c)){var cc=[],y=r;while(has(y,c)){cc.push([y,c]);y++;}words.push({dir:'down',num:num,cells:cc,clue:dcl[num]||''});}
+});
+var grid=document.getElementById('grid');
+grid.style.gridTemplateColumns='repeat('+C+',28px)';
+for(var r=0;r<R;r++)for(var c=0;c<C;c++){
+ if(has(r,c)){var cell=document.createElement('div');cell.className='cell';cell.id='cell_'+r+'_'+c;
+  var m=M[r+','+c];if(m.num){var s=document.createElement('span');s.className='n';s.textContent=m.num;cell.appendChild(s);}
+  var el=document.createElement('input');el.setAttribute('maxlength','1');el.setAttribute('autocapitalize','characters');el.setAttribute('autocomplete','off');
+  el.dataset.r=r;el.dataset.c=c;cell.appendChild(el);grid.appendChild(cell);inp[r+','+c]=el;
+  (function(r,c,el,cell){cell.addEventListener('click',function(){el.focus();});el.addEventListener('focus',function(){onFocus(r,c);});el.addEventListener('input',function(){onInput(r,c);});el.addEventListener('keydown',function(e){onKey(e,r,c);});})(r,c,el,cell);
+ } else {var sp=document.createElement('div');sp.className='sp';grid.appendChild(sp);}
+}
+var sel=null,dir='across',curCell=[0,0],started=false,t0=0,timer=null,secs=0;
+function wordsAt(r,c){return words.filter(function(w){return w.cells.some(function(x){return x[0]==r&&x[1]==c;});});}
+function paint(){document.querySelectorAll('.cell').forEach(function(e){e.classList.remove('wsel','csel');});
+ if(!sel)return;sel.cells.forEach(function(x){var e=document.getElementById('cell_'+x[0]+'_'+x[1]);if(e)e.classList.add('wsel');});
+ var cur=document.getElementById('cell_'+curCell[0]+'_'+curCell[1]);if(cur)cur.classList.add('csel');
+ document.getElementById('clue').innerHTML='<b>'+sel.num+' '+(sel.dir==='across'?'Horizontal':'Vertical')+' ('+sel.cells.length+')</b> — '+sel.clue;}
+function onFocus(r,c){var ws=wordsAt(r,c);if(!ws.length)return;var w=null;
+ for(var i=0;i<ws.length;i++){if(ws[i].dir===dir){w=ws[i];break;}}
+ if(sel&&curCell[0]==r&&curCell[1]==c&&ws.length>1){for(var j=0;j<ws.length;j++){if(ws[j].dir!==sel.dir){w=ws[j];break;}}}
+ if(!w)w=ws[0];sel=w;dir=w.dir;curCell=[r,c];paint();}
+function onInput(r,c){var el=inp[r+','+c];var v=(el.value||'').toUpperCase().slice(-1);
+ if(v&&!/[A-ZÑ]/.test(v)){el.value='';return;}
+ el.value=v;var ce=document.getElementById('cell_'+r+'_'+c);ce.classList.remove('ok','bad');startTimer();
+ if(v&&sel){var i=-1;for(var k=0;k<sel.cells.length;k++){if(sel.cells[k][0]==r&&sel.cells[k][1]==c){i=k;break;}}
+  if(i>=0&&i<sel.cells.length-1){var n=sel.cells[i+1];curCell=n;inp[n[0]+','+n[1]].focus();paint();}}
+ updateProg();}
+function onKey(e,r,c){var el=inp[r+','+c];
+ if(e.key==='Backspace'&&!el.value&&sel){var i=-1;for(var k=0;k<sel.cells.length;k++){if(sel.cells[k][0]==r&&sel.cells[k][1]==c){i=k;break;}}
+  if(i>0){var p=sel.cells[i-1];curCell=p;var pe=inp[p[0]+','+p[1]];pe.value='';pe.focus();paint();e.preventDefault();}}}
+function startTimer(){if(started)return;started=true;t0=Date.now();timer=setInterval(function(){secs=Math.floor((Date.now()-t0)/1000);document.getElementById('time').textContent=mmss(secs);},500);}
+function mmss(s){return (''+Math.floor(s/60)).padStart(2,'0')+':'+(''+(s%60)).padStart(2,'0');}
+function wordDone(w){return w.cells.every(function(x){return nrm(inp[x[0]+','+x[1]].value)===nrm(M[x[0]+','+x[1]].ch);});}
+function correctCount(){return words.filter(wordDone).length;}
+function updateProg(){var d=correctCount();document.getElementById('prog').textContent=d+'/'+words.length+' palabras';buildLists();
+ if(d===words.length){if(timer)clearInterval(timer);document.getElementById('clue').innerHTML='<b style="color:var(--okink)">¡Completo!</b> Toca «Terminar y registrar».';}}
+document.getElementById('check').onclick=function(){for(var k in inp){var el=inp[k];var ce=document.getElementById('cell_'+k.split(',')[0]+'_'+k.split(',')[1]);ce.classList.remove('ok','bad');if(el.value){if(nrm(el.value)===nrm(M[k].ch))ce.classList.add('ok');else ce.classList.add('bad');}}};
+document.getElementById('hint').onclick=function(){if(!sel)return;var k=curCell[0]+','+curCell[1];inp[k].value=M[k].ch;var ce=document.getElementById('cell_'+curCell[0]+'_'+curCell[1]);ce.classList.remove('bad');ce.classList.add('ok');updateProg();};
+document.getElementById('finish').onclick=function(){var nom=(document.getElementById('nombre').value||'').trim();
+ if(!nom){alert('Escribe tu nombre y grupo antes de registrar.');document.getElementById('nombre').focus();return;}
+ var d=correctCount();var res=document.getElementById('result');res.style.display='block';var full=d===words.length;
+ res.innerHTML='<b>'+nom+'</b><br>'+d+'/'+words.length+' palabras correctas · tiempo '+mmss(secs)+(full?' · ¡completo!':'')+'<br>Toma captura de pantalla y súbela a la tarea de Classroom.';
+ res.scrollIntoView({behavior:'smooth',block:'center'});};
+document.getElementById('solLink').onclick=function(){var k=prompt('Clave de profesor:');if(k===null)return;
+ if(k.trim().toLowerCase()!==CLAVE){alert('Clave incorrecta.');return;}
+ for(var key in inp){inp[key].value=M[key].ch;var ce=document.getElementById('cell_'+key.split(',')[0]+'_'+key.split(',')[1]);ce.classList.remove('bad');ce.classList.add('ok');}updateProg();};
+function buildLists(){var A=document.getElementById('acr'),D=document.getElementById('dwn');A.innerHTML='';D.innerHTML='';
+ function add(list,cont){list.sort(function(a,b){return a.num-b.num;}).forEach(function(w){var el=document.createElement('div');el.className='li'+(wordDone(w)?' done':'');el.textContent=w.num+'. '+w.clue+' ('+w.cells.length+')';el.onclick=function(){dir=w.dir;curCell=w.cells[0];inp[w.cells[0][0]+','+w.cells[0][1]].focus();};cont.appendChild(el);});}
+ add(words.filter(function(w){return w.dir==='across';}),A);add(words.filter(function(w){return w.dir==='down';}),D);}
+buildLists();
+</script>
+</body>
+</html>
